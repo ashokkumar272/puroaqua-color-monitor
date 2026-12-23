@@ -1,3 +1,5 @@
+import os
+
 import cv2
 import numpy as np
 import mysql.connector
@@ -32,12 +34,14 @@ def get_color_level(avg_color_rgb):
 
 # Function to insert the event into the MySQL database
 def insert_event_into_db(level):
+    connection = None
+    cursor = None
     try:
         # Connect to the MySQL database
         connection = mysql.connector.connect(
             host="localhost",  # Replace with your MySQL server address if needed
-            user="your_username",  # Replace with your MySQL username
-            password="your_password",  # Replace with your MySQL password
+            user=os.environ["DB_USERNAME"],
+            password=os.environ["DB_PASSWORD"],
             database="water_quality"  # Replace with your database name
         )
 
@@ -56,8 +60,9 @@ def insert_event_into_db(level):
         print(f"Failed to insert event into MySQL table: {error}")
 
     finally:
-        if connection.is_connected():
+        if cursor is not None:
             cursor.close()
+        if connection is not None:
             connection.close()
 
 # Initialize the webcam (typically index 0)
